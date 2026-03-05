@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPad Selection Check</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        #status {
+            color: blue;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Markiere diesen Text auf deinem iPad</h2>
+    <p>
+        Chrome auf iOS verhält sich beim Markieren von Text ähnlich wie Safari.
+        Sobald du den Finger vom Display nimmst und die Auswahl steht, feuert das Event.
+    </p>
+
+    <div id="status">Nichts markiert.</div>
+
+    <script>
+        let letzterText = "";
+        let zwischenspeicher = "";
+
+        // 1. Kontinuierlich prüfen, was gerade markiert ist (während der Finger sich bewegt)
+        document.addEventListener('selectionchange', () => {
+            const selection = window.getSelection();
+            zwischenspeicher = selection.toString().trim();
+        });
+
+        // 2. Erst beim Loslassen (touchend) die Logik ausführen
+        document.addEventListener('touchend', () => {
+            // Ein minimaler Timeout stellt sicher, dass das System die Auswahl finalisiert hat
+            setTimeout(() => {
+                if (zwischenspeicher.length > 0 && zwischenspeicher !== letzterText) {
+                    meineFunktion(zwischenspeicher);
+                    letzterText = zwischenspeicher; // Speichern, um doppelte Aufrufe zu vermeiden
+                } else if (zwischenspeicher.length === 0) {
+                    letzterText = ""; // Reset, wenn ins Leere getippt wurde
+                }
+            }, 150);
+        });
+
+        function meineFunktion(text) {
+            // HIER DEINE LOGIK REINSCHREIBEN
+            console.log("Aktion ausgeführt für:", text);
+
+            const logElement = document.getElementById('status');
+            logElement.innerHTML = "<strong>Erfolgreich ausgeführt:</strong><br>" + text;
+
+            // Optional: Visuelles Feedback (Blitzen des Hintergrunds)
+            logElement.style.backgroundColor = "#d4edda";
+            setTimeout(() => { logElement.style.backgroundColor = "#e7f3ff"; }, 500);
+        }
+    </script>
+</body>
+
+</html>
